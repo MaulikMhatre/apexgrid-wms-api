@@ -57,7 +57,7 @@ def register_view(request):
     user = User(
         username=serializer.validated_data["username"],
         email=serializer.validated_data.get("email", ""),
-        role="TECHNICIAN",
+        role=serializer.validated_data.get("role", "TECHNICIAN"),
         is_active=True,
     )
     user.set_password(serializer.validated_data["password"])

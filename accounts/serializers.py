@@ -14,6 +14,7 @@ class RegisterSerializer(serializers.Serializer):
     email = serializers.EmailField(required=False, allow_blank=True, default="")
     password = serializers.CharField(write_only=True, min_length=8, max_length=128)
     confirm_password = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    role = serializers.ChoiceField(choices=["ADMIN", "AUDITOR", "TECHNICIAN"], required=False, default="TECHNICIAN")
 
     def validate_username(self, value):
         value = value.strip().lower()
