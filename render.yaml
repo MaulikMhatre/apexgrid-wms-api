@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: apexgrid-wms-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python manage.py migrate && python manage.py seed_demo
+    startCommand: daphne -b 0.0.0.0 -p $PORT wms_api.asgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
