@@ -64,27 +64,30 @@ class AuthAndRbacTests(TestCase):
         self.assertEqual(ref_res.status_code, status.HTTP_200_OK)
         self.assertIn("access", ref_res.data)
 
-    def test_register_creates_pending_inactive_user_and_blocks_login(self):
+    def test_register_creates_active_user_and_returns_tokens(self):
         reg_res = self.client.post(
             "/api/v1/auth/register/",
             {
-                "username": "pending_user",
-                "email": "pending@example.com",
-                "password": "pending-pass-123",
+                "username": "new_operator",
+                "email": "newop@example.com",
+                "password": "newop-pass-123",
             },
             format="json",
         )
         self.assertEqual(reg_res.status_code, status.HTTP_201_CREATED)
-        user = User.objects.get(username="pending_user")
-        self.assertFalse(user.is_active)
+        self.assertIn("access", reg_res.data)
+        self.assertIn("refresh", reg_res.data)
+        user = User.objects.get(username="new_operator")
+        self.assertTrue(user.is_active)
+        self.assertEqual(user.role, "TECHNICIAN")
 
         login_res = self.client.post(
             "/api/v1/auth/login/",
-            {"username": "pending_user", "password": "pending-pass-123"},
+            {"username": "new_operator", "password": "newop-pass-123"},
             format="json",
         )
-        self.assertEqual(login_res.status_code, status.HTTP_403_FORBIDDEN)
-        self.assertEqual(login_res.data["error"]["code"], "ACCOUNT_PENDING_APPROVAL")
+        self.assertEqual(login_res.status_code, status.HTTP_200_OK)
+        self.assertIn("access", login_res.data)
 
     def test_unauthenticated_requests_return_401(self):
         for path in [

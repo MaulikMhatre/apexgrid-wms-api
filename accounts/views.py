@@ -57,20 +57,16 @@ def register_view(request):
     user = User(
         username=serializer.validated_data["username"],
         email=serializer.validated_data.get("email", ""),
-        role="AUDITOR",
-        is_active=False,
+        role="TECHNICIAN",
+        is_active=True,
     )
     user.set_password(serializer.validated_data["password"])
     user.save()
+    refresh = RefreshToken.for_user(user)
     return Response(
         {
-            "id": user.id,
-            "username": user.username,
-            "role": user.role,
-            "is_active": user.is_active,
-            "status": "PENDING_APPROVAL",
-            "created_at": user.created_at.isoformat(),
-            "message": "Account created in inactive state awaiting administrator activation and role assignment.",
+            "access": str(refresh.access_token),
+            "refresh": str(refresh),
             "user": UserSerializer(user).data,
         },
         status=status.HTTP_201_CREATED,
